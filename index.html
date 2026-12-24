@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" href="/aabradar-icon-light.png" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="AabRadar — Connecting Communities. Tracking Water. Report water leaks, flooded streets, sewage overflows, and water outages in Karachi. Track fixes live and join the water tanker queue." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" />
+  <title>AabRadar — Connecting Communities. Tracking Water.</title>
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-inner">
+        <a href="#map" class="brand-mark" data-nav-target="map">
+          <span class="brand-icon-wrap" aria-hidden="true">
+            <img class="brand-icon" src="/aabradar-icon-light.png" width="28" height="28" alt="" />
+          </span>
+          <span class="brand-text">
+            <span class="brand-name"><span class="brand-part-aab" data-i18n="brandAab">Aab</span><span class="brand-part-radar" data-i18n="brandRadar">Radar</span></span>
+            <span class="brand-slogan" data-i18n="tagline">Connecting Communities. Tracking Water.</span>
+          </span>
+        </a>
+        <div class="header-right">
+          <button type="button" id="aboutBtn" class="lang-toggle" aria-haspopup="dialog" data-i18n="aboutBtn">About</button>
+          <button type="button" id="langToggleBtn" class="lang-toggle" aria-label="Switch language">اردو</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="floodWarningBanner" class="flood-banner" role="alert" hidden></div>
+    <div id="globalBanner" class="global-banner" role="alert" hidden></div>
+
+    <main class="app-main">
+      <!-- MAP VIEW (Hero Home) -->
+      <section id="view-map" class="view view-active" aria-label="Karachi water reports map">
+        <div class="map-layout">
+          <div class="map-stage">
+            <div id="map" class="map-canvas" aria-label="Interactive map of Karachi water reports"></div>
+            <div class="map-radar-controls" role="group" aria-label="Map location controls">
+              <button type="button" id="findMeBtn" class="radar-ctrl-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2" />
+                  <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 2v3m0 14v3M2 12h3m14 0h3" />
+                </svg>
+                <span data-i18n="findMe">Find me</span>
+              </button>
+              <button type="button" id="showAllBtn" class="radar-ctrl-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                </svg>
+                <span data-i18n="showAllKarachi">Show all Karachi</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="mapSheetBackdrop" class="map-sheet-backdrop" hidden></div>
+
+          <aside id="mapPanel" class="map-panel" aria-label="Map actions and report summary">
+            <div id="mapSummaryPane" class="map-summary-pane">
+              <div class="hero-copy">
+                <p class="home-slogan" data-i18n="tagline">Connecting Communities. Tracking Water.</p>
+                <h1 data-i18n="heroTitle">Karachi water issues, tracked live</h1>
+                <p class="hero-subtitle" data-i18n="heroSubtitle">See leaks, flooded streets, and repair progress across the city.</p>
+              </div>
+
+            <div class="hero-actions">
+              <button type="button" class="btn btn-gold btn-lg" data-nav-target="report" data-i18n="ctaReport">
+                Report a problem
+              </button>
+              <button type="button" class="btn btn-glacier btn-lg" data-nav-target="tanker" data-i18n="ctaTanker">
+                Request a tanker
+              </button>
+              <button type="button" id="checkNearbyBtn" class="btn btn-secondary btn-sm" data-i18n="checkFloods">
+                Check nearby floods
+              </button>
+              <button type="button" id="checkMapCenterBtn" class="btn btn-secondary btn-sm" data-i18n="checkMapCenter" hidden>
+                Check at map center
+              </button>
+              <p id="nearbyStatus" class="feedback-line nearby-status" aria-live="polite" hidden></p>
+            </div>
+
+            <div class="status-summary" aria-label="Report counts by status">
+              <div class="summary-item">
+                <span class="summary-label" data-i18n="countNew">New</span>
+                <span id="countNew" class="summary-value">0</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label" data-i18n="countProgress">In progress</span>
+                <span id="countInProgress" class="summary-value">0</span>
+              </div>
+              <div class="summary-item">
+                <span class="summary-label" data-i18n="countFixed">Fixed</span>
+                <span id="countFixed" class="summary-value">0</span>
+              </div>
+            </div>
+
+            <div class="filter-group" role="group" aria-label="Filter reports by status">
+              <button type="button" class="filter-btn is-active" data-status-filter="all" data-i18n="filterAll">All</button>
+              <button type="button" class="filter-btn" data-status-filter="new" data-i18n="countNew">New</button>
+              <button type="button" class="filter-btn" data-status-filter="in_progress" data-i18n="countProgress">In progress</button>
+              <button type="button" class="filter-btn" data-status-filter="fixed" data-i18n="countFixed">Fixed</button>
+            </div>
+
+              <div class="legend" aria-label="Map marker legend">
+                <div class="legend-item">
+                  <svg class="legend-pin" viewBox="0 0 32 40" width="18" height="22" aria-hidden="true">
+                    <path fill="#FF6B63" stroke="#101820" stroke-width="2" stroke-linejoin="round" d="M16 38.5C16 38.5 3.5 23.8 3.5 15a12.5 12.5 0 1 1 25 0c0 8.8-12.5 23.5-12.5 23.5Z" />
+                    <text x="16" y="15.5" text-anchor="middle" dominant-baseline="central" fill="#101820" font-size="14" font-weight="800">!</text>
+                  </svg>
+                  <span data-i18n="legendNew">Red: New</span>
+                </div>
+                <div class="legend-item">
+                  <svg class="legend-pin" viewBox="0 0 32 40" width="18" height="22" aria-hidden="true">
+                    <path fill="#FF8C42" stroke="#101820" stroke-width="2" stroke-linejoin="round" d="M16 38.5C16 38.5 3.5 23.8 3.5 15a12.5 12.5 0 1 1 25 0c0 8.8-12.5 23.5-12.5 23.5Z" />
+                    <text x="16" y="14.5" text-anchor="middle" dominant-baseline="central" fill="#101820" font-size="15" font-weight="800">…</text>
+                  </svg>
+                  <span data-i18n="legendProgress">Amber: In progress</span>
+                </div>
+                <div class="legend-item">
+                  <svg class="legend-pin" viewBox="0 0 32 40" width="18" height="22" aria-hidden="true">
+                    <path fill="#4ADE80" stroke="#101820" stroke-width="2" stroke-linejoin="round" d="M16 38.5C16 38.5 3.5 23.8 3.5 15a12.5 12.5 0 1 1 25 0c0 8.8-12.5 23.5-12.5 23.5Z" />
+                    <text x="16" y="15.5" text-anchor="middle" dominant-baseline="central" fill="#101820" font-size="14" font-weight="800">✓</text>
+                  </svg>
+                  <span data-i18n="legendFixed">Green: Fixed</span>
+                </div>
+              </div>
+
+              <p id="mapFeedback" class="feedback-line" aria-live="polite">Connecting to live reports...</p>
+            </div>
+
+            <div id="mapDetailMount" class="map-detail-mount" role="dialog" aria-label="Report details" hidden></div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- REPORT VIEW -->
+      <section id="view-report" class="view" aria-label="Report a water problem" hidden>
+        <div class="panel-container">
+          <h2 class="section-title" data-i18n="reportTitle">Report a problem</h2>
+          <p class="section-subtitle" data-i18n="reportSubtitle">Add a photo and drop a pin on the map so crews can respond fast.</p>
+          <div id="reportMount" class="card-surface"></div>
+        </div>
+      </section>
+
+      <!-- TANKER VIEW -->
+      <section id="view-tanker" class="view" aria-label="Request a water tanker" hidden>
+        <div class="panel-container">
+          <h2 class="section-title" data-i18n="tankerTitle">Request a tanker</h2>
+          <p class="section-subtitle" data-i18n="tankerSubtitle">Join the fair oldest-first queue for your town and track your spot live.</p>
+          <div id="tankerMount" class="card-surface"></div>
+        </div>
+      </section>
+
+      <!-- CREW VIEW -->
+      <section id="view-crew" class="view" aria-label="Crew dispatch console" hidden>
+        <div class="panel-container">
+          <h2 class="section-title" data-i18n="crewTitle">Crew dispatch</h2>
+          <p class="section-subtitle" data-i18n="crewSubtitle">Update report statuses and mark the next waiting tanker delivered.</p>
+          <div id="crewMount" class="card-surface"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button type="button" class="nav-btn is-active" data-nav-target="map" aria-current="page">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15" />
+        </svg>
+        <span data-i18n="navMap">Map</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-nav-target="report">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+        </svg>
+        <span data-i18n="navReport">Report</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-nav-target="tanker">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 16h12V8H3v8Zm12-4h3l3 3v3h-6v-6ZM7 18a2 2 0 1 0 0 .01M17 18a2 2 0 1 0 0 .01" />
+        </svg>
+        <span data-i18n="navTanker">Tanker</span>
+      </button>
+
+      <button type="button" class="nav-btn" data-nav-target="crew">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3 4 7v5c0 5 3.4 8.6 8 9.8 4.6-1.2 8-4.8 8-9.8V7l-8-4Z" />
+        </svg>
+        <span data-i18n="navCrew">Crew</span>
+      </button>
+    </nav>
+  </div>
+
+  <dialog id="aboutDialog" class="about-dialog" aria-labelledby="aboutTitle">
+    <div class="about-head">
+      <h2 id="aboutTitle" data-i18n="aboutTitle">About AabRadar</h2>
+      <button type="button" id="aboutCloseBtn" class="btn btn-secondary btn-sm" data-i18n="closeDetail">Close</button>
+    </div>
+    <p data-i18n="aboutProblem">Water problems often go unreported, and streets flood before anyone is warned.</p>
+    <ol>
+      <li data-i18n="aboutStepReport">Report a leak or flooded street with a photo and location.</li>
+      <li data-i18n="aboutStepTrack">Track every report on the map: new, in progress or fixed.</li>
+      <li data-i18n="aboutStepTanker">Request a water tanker and see your place in the queue.</li>
+    </ol>
+    <p class="about-note" data-i18n="aboutAi">Gemini rates how urgent a photo looks. It can be wrong.</p>
+  </dialog>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
